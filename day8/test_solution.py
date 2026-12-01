@@ -144,7 +144,7 @@ def test_combine_them_ten_connections():
 
 
 def test_combine_them_example():
-    circuits = combine_them(example_distances())
+    circuits = combine_them(example_distances(), to_connect=10)
     # Default connection count; example says 11 circuits: 5, 4, 2, 2 + 7 singles.
     assert circuit_sizes(circuits) == [5, 4, 2, 2]
 
@@ -157,14 +157,22 @@ def test_combine_them_example():
     ],
 )
 def test_main_v1(data, expected):
-    assert main(data, version=1) == expected
+    assert main(data, version=1, to_connect=10) == expected
 
 
-@pytest.mark.skip(reason="fill in expected answer")
 @pytest.mark.parametrize(
     "data, expected",
     [
-        pytest.param(EXAMPLE, None, id="example"),
+        # Last connection is 216,146,977 <-> 117,168,530: 216 * 117
+        pytest.param(EXAMPLE, 25272, id="example"),
+        # Only one pair, so it is the last connection: 1 * 7
+        pytest.param("1,0,0\n7,0,0", 7, id="two-boxes"),
+        # 0-2 first, then 2-10 joins everything: 2 * 10
+        pytest.param("0,0,0\n2,0,0\n10,0,0", 20, id="three-in-a-line"),
+        # 1-2, 2-3, then 1-3 is already connected, then 3-100: 3 * 100
+        pytest.param("1,0,0\n2,0,0\n3,0,0\n100,0,0", 300, id="skips-already-connected"),
+        # Two pairs form first, then 8-40 joins the two circuits: 8 * 40
+        pytest.param("7,0,0\n8,0,0\n40,0,0\n41,0,0", 320, id="joins-two-circuits"),
     ],
 )
 def test_main_v2(data, expected):

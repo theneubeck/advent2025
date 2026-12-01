@@ -38,7 +38,7 @@ def parse_data(data: str):
     return points
 
 
-def combine_them(distances, to_connect=1000):
+def combine_them(distances, to_connect=None):
     circuits = {}
 
     for _, a, b in distances[:to_connect]:
@@ -52,24 +52,44 @@ def combine_them(distances, to_connect=1000):
     return list({id(s): s for s in circuits.values()}.values())
 
 
-def solve_version1(distances) -> int:
-    circuits = combine_them(distances)
+def combine_all(distances):
+    last_one = None
+    circuits = {}
+    # 1. first combine all of them as in combine_them
+    # 2. Keep on going til one circuit
+    # 3. Do calculations on last pair
+    for _, a, b in distances:
+        hits1 = circuits.setdefault(a, {a})
+        hits2 = circuits.setdefault(b, {b})
+        if hits1 is not hits2:
+            last_one = (a, b)
+            hits1.update(hits2)  # add all boxes from hits2 into hits1
+            for h in hits2:
+                circuits[h] = hits1
+
+    return last_one
+
+
+def solve_version1(distances, to_connect) -> int:
+    circuits = combine_them(distances, to_connect)
     values = sorted(list({len(c) for c in circuits}), reverse=True)
 
     return math.prod(values[:3])
 
 
-def solve_version2(parsed) -> int:
-    raise NotImplementedError
+def solve_version2(distances) -> int:
+    a, b = combine_all(distances)
+
+    return a.x * b.x
 
 
-def main(data: str, version=1):
+def main(data: str, version=1, to_connect=1000):
     parsed = parse_data(data)
     distances = get_distances(parsed)
 
     if version == 1:
-        return solve_version1(distances)
-    return solve_version2(parsed)
+        return solve_version1(distances, to_connect)
+    return solve_version2(distances)
 
 
 def run():

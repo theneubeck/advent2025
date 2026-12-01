@@ -38,7 +38,7 @@ def parse_data(data: str):
     return points
 
 
-def combine_them(distances, to_connect=10):
+def combine_them(distances, to_connect=1000):
     circuits = {}
 
     for _, a, b in distances[:to_connect]:
@@ -54,9 +54,9 @@ def combine_them(distances, to_connect=10):
 
 def solve_version1(distances) -> int:
     circuits = combine_them(distances)
-    values = {len(c) for c in circuits}
+    values = sorted(list({len(c) for c in circuits}), reverse=True)
 
-    return math.prod(values)
+    return math.prod(values[:3])
 
 
 def solve_version2(parsed) -> int:

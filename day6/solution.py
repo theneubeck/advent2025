@@ -19,7 +19,8 @@ def solve_version2(columns: list[str]) -> int:
     return solve_version1(columns)
 
 
-parse_int = lambda x: None if x == " " else x
+def parse_int(x):
+    return None if x == " " else x
 
 
 def parse_data(data: str):

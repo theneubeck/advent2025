@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +35,7 @@ def solve_v2(data, numbers):
     return ticks.sum()
 
 
-def main(data: str, version=2):
+def main(data: str, version=1):
     numbers = parse(data)
     if version == 1:
         return solve_v1(numbers)
@@ -42,7 +43,8 @@ def main(data: str, version=2):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

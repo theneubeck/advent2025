@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 threashold = 4
@@ -80,7 +81,7 @@ def count_version_2(grid):
     return count
 
 
-def main_grid(data: str, version=2):
+def main_grid(data: str, version=1):
     rows = data.split()
     grid = {
         (r, c): int(ch == "@")
@@ -98,7 +99,8 @@ def main(*args, **kwars):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

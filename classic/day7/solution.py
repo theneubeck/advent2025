@@ -1,3 +1,4 @@
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -113,13 +114,14 @@ def count_splits(grid, x, y):
     return count_splits(grid, x + 1, y)
 
 
-def main(data: str, version=2, algo="recursive"):
+def main(data: str, version=1, algo="recursive"):
     grid = parse_data(data)
     return play(grid, version, algo)
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

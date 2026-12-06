@@ -1,4 +1,5 @@
 import math
+import sys
 from pathlib import Path
 from typing import NamedTuple
 
@@ -93,7 +94,8 @@ def main(data: str, version=1, to_connect=1000):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

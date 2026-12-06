@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 
@@ -49,7 +50,7 @@ def largest_voltage_version2(bank: str) -> int:
     return int("".join(digits))
 
 
-def main(data: str, version=2):
+def main(data: str, version=1):
     if version == 1:
         return sum(map(largest_voltage_version1, data.split()))
     else:
@@ -57,7 +58,8 @@ def main(data: str, version=2):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

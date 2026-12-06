@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 START = 50
@@ -28,7 +29,7 @@ def count_the_zeros(arry) -> int:
     return arry.count(0)
 
 
-def main(str, version=2):
+def main(str, version=1):
     entries = str.split()
     result = [50]
     total_zeros = 0
@@ -44,7 +45,8 @@ def main(str, version=2):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

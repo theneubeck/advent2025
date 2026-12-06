@@ -9,10 +9,6 @@ EXAMPLE = "".join(
 )
 
 
-# def test_example():
-#     assert main(EXAMPLE) is None
-
-
 @pytest.mark.parametrize(
     "id_range, expected",
     [

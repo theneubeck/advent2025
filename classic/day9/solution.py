@@ -1,3 +1,4 @@
+import sys
 from itertools import groupby
 from pathlib import Path
 from typing import NamedTuple
@@ -149,7 +150,7 @@ def solve_version2(parsed) -> int:
     return sorted(areas, reverse=True)[0]
 
 
-def main(data: str, version=2):
+def main(data: str, version=1):
     parsed = parse_data(data)
 
     if version == 1:
@@ -158,7 +159,8 @@ def main(data: str, version=2):
 
 
 def run():
-    print(main(Path(__file__).with_name("input.txt").read_text()))
+    version = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    print(main(Path(__file__).with_name("input.txt").read_text(), version=version))
 
 
 if __name__ == "__main__":

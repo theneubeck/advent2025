@@ -5,7 +5,7 @@ import numpy as np
 
 
 def parse(data: str) -> np.ndarray:
-    return np.array([list(row) for row in data.split()]).astype(int)
+    return np.array([list(row) for row in data.split()])
 
 
 def get_pairs(digits):
@@ -20,11 +20,31 @@ def get_pairs(digits):
 
 
 def solve_v1(data: np.ndarray) -> int:
-    return get_pairs(data).sum()
+    return get_pairs(data.astype(int)).sum()
 
 
-def solve_v2(data: np.ndarray) -> int:
-    return 0
+def get_range(data, d):
+    # get max from the rolling four first (four times)
+    # then get max from the rest
+    digits = data.astype(int)
+    n = digits.shape[1]
+    cols = np.arange(n)
+    start = np.zeros(len(digits), dtype=int)
+    result = np.zeros(len(digits), dtype=np.int64)
+
+    for i in range(d):
+        end = n - (d - i) + 1
+        window = (cols >= start[:, None]) & (cols < end)
+        masked = np.where(window, digits, -1)
+        best = masked.max(axis=1)
+        result = result * 10 + best  # nice trick to skip the string stuff
+        start = masked.argmax(axis=1) + 1
+
+    return result
+
+
+def solve_v2(data) -> int:
+    return get_range(data, 12).sum()
 
 
 def main(data: str, version=1):

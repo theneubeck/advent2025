@@ -49,7 +49,7 @@ def test_parse_line_first_example_row():
             [1, 1, 0, 0],
         ],
     )
-    assert voltage == "{3,5,4,7}"
+    np.testing.assert_array_equal(voltage, [3, 5, 4, 7])
 
 
 @pytest.mark.parametrize(
@@ -78,7 +78,7 @@ PARSED_1 = (
         [1, 0, 1, 0],
         [1, 1, 0, 0],
     ],
-    "{3,5,4,7}",
+    [3, 5, 4, 7],
 )
 PARSED_2 = (
     [0, 0, 0, 1, 0],
@@ -89,7 +89,7 @@ PARSED_2 = (
         [1, 1, 1, 0, 0],
         [0, 1, 1, 1, 1],
     ],
-    "{7,5,12,7,2}",
+    [7, 5, 12, 7, 2],
 )
 PARSED_3 = (
     [0, 1, 1, 1, 0, 1],
@@ -99,7 +99,7 @@ PARSED_3 = (
         [1, 1, 1, 0, 1, 1],
         [0, 1, 1, 0, 0, 0],
     ],
-    "{10,11,11,5,10,5}",
+    [10, 11, 11, 5, 10, 5],
 )
 EXAMPLE_LINES = EXAMPLE.splitlines()
 
@@ -118,21 +118,21 @@ EXAMPLE_LINES = EXAMPLE.splitlines()
             id="order-kept",
         ),
         pytest.param(EXAMPLE, [PARSED_1, PARSED_2, PARSED_3], id="example"),
-        pytest.param("[#] (0) {1}\n", [([1], [[1]], "{1}")], id="smallest"),
-        pytest.param("[..] (0,1) {0,0}\n", [([0, 0], [[1, 1]], "{0,0}")], id="all-off"),
+        pytest.param("[#] (0) {1}\n", [([1], [[1]], [1])], id="smallest"),
+        pytest.param("[..] (0,1) {0,0}\n", [([0, 0], [[1, 1]], [0, 0])], id="all-off"),
         pytest.param(
             "[##] (1) (0) {5,9}\n",
-            [([1, 1], [[0, 1], [1, 0]], "{5,9}")],
+            [([1, 1], [[0, 1], [1, 0]], [5, 9])],
             id="buttons-keep-their-order",
         ),
         pytest.param(
             "[#.#] (0,2) (0,2) {1,1,1}\n",
-            [([1, 0, 1], [[1, 0, 1], [1, 0, 1]], "{1,1,1}")],
+            [([1, 0, 1], [[1, 0, 1], [1, 0, 1]], [1, 1, 1])],
             id="duplicate-buttons-kept",
         ),
         pytest.param(
             "[.....#] (5) {0,0,0,0,0,123}\n",
-            [([0, 0, 0, 0, 0, 1], [[0, 0, 0, 0, 0, 1]], "{0,0,0,0,0,123}")],
+            [([0, 0, 0, 0, 0, 1], [[0, 0, 0, 0, 0, 1]], [0, 0, 0, 0, 0, 123])],
             id="last-light",
         ),
     ],
@@ -146,7 +146,7 @@ def test_parse_data(data, expected):
         np.testing.assert_array_equal(lights, exp_lights)
         np.testing.assert_array_equal(buttons, exp_buttons)
         assert buttons.shape == (len(exp_buttons), len(exp_lights))
-        assert voltage == exp_voltage
+        np.testing.assert_array_equal(voltage, exp_voltage)
 
 
 EXAMPLE_BUTTONS = parse_line(EXAMPLE.splitlines()[0])[1]
@@ -218,6 +218,17 @@ def test_press_buttons_values_are_bits():
 LINES = EXAMPLE.splitlines()
 
 
+MORE_MACHINES = [
+    "[.#.#] (0,1) (1,2) (2,3) {1,2,2,1}",
+    "[#..#] (0,1) (1,2) (2,3) (0,3) {2,1,1,2}",
+    "[####] (0,1,2,3) (0) (3) {4,3,3,4}",
+    "[#.#.#] (0,1) (1,2) (2,3) (3,4) (0,2,4) {3,3,3,3,3}",
+    "[.#] (0) (1) (0,1) {4,6}",
+    "[#] (0) {7}",
+    "[##.] (0,1) (1,2) (0,2) {2,2,2}",
+]
+
+
 @pytest.mark.parametrize(
     "data, expected",
     [
@@ -234,6 +245,16 @@ LINES = EXAMPLE.splitlines()
         pytest.param(
             "[#.] (0) (1) {1,1}\n[##] (0) (1) {1,1}\n", 3, id="hand-made-summed"
         ),
+        pytest.param(MORE_MACHINES[0] + "\n", 2, id="chain"),
+        pytest.param(MORE_MACHINES[1] + "\n", 1, id="ring"),
+        pytest.param(MORE_MACHINES[2] + "\n", 1, id="wide-button"),
+        pytest.param(MORE_MACHINES[3] + "\n", 1, id="five-lights"),
+        pytest.param(MORE_MACHINES[4] + "\n", 1, id="overlapping-buttons"),
+        pytest.param(MORE_MACHINES[5] + "\n", 1, id="single-light"),
+        pytest.param(MORE_MACHINES[6] + "\n", 1, id="triangle"),
+        pytest.param(
+            EXAMPLE + "\n".join(MORE_MACHINES) + "\n", 15, id="example-plus-more"
+        ),
     ],
 )
 def test_main_v1(data, expected):
@@ -243,7 +264,31 @@ def test_main_v1(data, expected):
 @pytest.mark.parametrize(
     "data, expected",
     [
-        (EXAMPLE, 0),
+        # From the puzzle text: 10 + 12 + 11 = 33
+        pytest.param(LINES[0] + "\n", 10, id="example-line-1"),
+        pytest.param(LINES[1] + "\n", 12, id="example-line-2"),
+        pytest.param(LINES[2] + "\n", 11, id="example-line-3"),
+        pytest.param("\n".join(LINES[:2]) + "\n", 22, id="example-lines-1-2"),
+        pytest.param(EXAMPLE, 33, id="example"),
+        # Small hand-made machines
+        pytest.param("[#.] (0) (1) {1,1}\n", 2, id="one-each"),
+        pytest.param("[##] (0) (1) {2,3}\n", 5, id="repeat-presses"),
+        pytest.param("[###] (0) (1) (2) {1,1,1}\n", 3, id="three-counters"),
+        pytest.param("[##] (0,1) (0) {3,3}\n", 3, id="one-button-does-all"),
+        pytest.param("[##] (0,1) (0) {5,3}\n", 5, id="mix-of-buttons"),
+        pytest.param(
+            "[#.] (0) (1) {1,1}\n[##] (0) (1) {2,3}\n", 7, id="hand-made-summed"
+        ),
+        pytest.param(MORE_MACHINES[0] + "\n", 3, id="chain"),
+        pytest.param(MORE_MACHINES[1] + "\n", 3, id="ring"),
+        pytest.param(MORE_MACHINES[2] + "\n", 5, id="wide-button"),
+        pytest.param(MORE_MACHINES[3] + "\n", 7, id="five-lights"),
+        pytest.param(MORE_MACHINES[4] + "\n", 6, id="overlapping-buttons"),
+        pytest.param(MORE_MACHINES[5] + "\n", 7, id="single-light"),
+        pytest.param(MORE_MACHINES[6] + "\n", 3, id="triangle"),
+        pytest.param(
+            EXAMPLE + "\n".join(MORE_MACHINES) + "\n", 67, id="example-plus-more"
+        ),
     ],
 )
 def test_main_v2(data, expected):

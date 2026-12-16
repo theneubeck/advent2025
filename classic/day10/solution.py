@@ -90,7 +90,7 @@ def press_buttons_2(state_matrix: np.ndarray, buttons: np.ndarray) -> np.ndarray
 def process_line_2(parsed) -> int:
     _, buttons, operator = parsed
     presses = 1
-    results = buttons  # .copy()
+    results = buttons
 
     if (buttons == operator).all(axis=1).any():
         return presses

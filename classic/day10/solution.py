@@ -87,19 +87,23 @@ def press_buttons_2(state_matrix: np.ndarray, buttons: np.ndarray) -> np.ndarray
     return np.unique(toggled, axis=0)
 
 
+def is_equal(grid, buttons, solution):
+    return (grid @ buttons == solution).all(axis=-1).any()
+
+
 def process_line_2(parsed) -> int:
-    _, buttons, operator = parsed
+    ### idea keep track of [0,0,0,0] for each voltage and the iterate
+    _, buttons, solution = parsed
+
+    eye = np.eye(len(buttons), dtype=int)
+
+    level = eye  # level 1
     presses = 1
-    results = buttons
-
-    if (buttons == operator).all(axis=1).any():
-        return presses
-
     while True:
-        results = press_buttons_2(results, buttons)
-        presses += 1
-        if (results == operator).all(axis=1).any():
+        if is_equal(level, buttons, solution):
             break
+        level = press_buttons_2(level, eye)
+        presses += 1
 
     return presses
 

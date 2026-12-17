@@ -3,6 +3,7 @@ import pytest
 
 from day10.solution import (
     hot_encode,
+    is_equal,
     main,
     parse_data,
     parse_line,
@@ -213,6 +214,144 @@ def test_press_buttons(results, buttons, expected):
 def test_press_buttons_values_are_bits():
     pressed = press_buttons(EXAMPLE_BUTTONS, EXAMPLE_BUTTONS)
     assert set(np.unique(pressed)) <= {0, 1}
+
+
+# is_equal: grid = press count per button (one row, or many candidate rows);
+# value = grid @ buttons; True if any row equals solution.
+
+
+@pytest.mark.parametrize(
+    "grid, buttons, solution, expected",
+    [
+        pytest.param([0, 0], [[1, 0], [0, 1]], [0, 0], True, id="no-presses"),
+        pytest.param([1, 0], [[1, 0], [0, 1]], [1, 0], True, id="one-press"),
+        pytest.param([2, 3], [[1, 0], [0, 1]], [2, 3], True, id="repeat-presses"),
+        pytest.param([2, 3], [[1, 0], [0, 1]], [3, 2], False, id="swapped"),
+        pytest.param([3, 2], [[1, 1], [1, 0]], [5, 3], True, id="overlapping"),
+        pytest.param([1, 1], [[1, 0], [0, 1]], [2, 0], False, id="same-sum-wrong"),
+        pytest.param(
+            [1, 3, 0, 3, 1, 2],  # puzzle text: 10 presses for line 1
+            EXAMPLE_BUTTONS,
+            [3, 5, 4, 7],
+            True,
+            id="example-line-1",
+        ),
+        pytest.param(
+            [1, 3, 0, 3, 1, 1],
+            EXAMPLE_BUTTONS,
+            [3, 5, 4, 7],
+            False,
+            id="example-line-1-one-short",
+        ),
+        # Many candidate rows: True if any row matches
+        pytest.param(
+            [[1, 0], [0, 1]], [[1, 0], [0, 1]], [0, 1], True, id="rows-second-matches"
+        ),
+        pytest.param(
+            [[1, 0], [0, 1]], [[1, 0], [0, 1]], [1, 1], False, id="rows-none-match"
+        ),
+        pytest.param(
+            [[1, 1], [2, 0], [1, 1]],
+            [[1, 0], [0, 1]],
+            [1, 1],
+            True,
+            id="rows-several-match",
+        ),
+        pytest.param(
+            [[1, 3, 0, 3, 1, 1], [1, 3, 0, 3, 1, 2]],
+            EXAMPLE_BUTTONS,
+            [3, 5, 4, 7],
+            True,
+            id="rows-example-line-1",
+        ),
+        pytest.param(
+            [[1, 3, 0, 3, 1, 2]],
+            EXAMPLE_BUTTONS,
+            [3, 5, 4, 7],
+            True,
+            id="rows-single-row",
+        ),
+    ],
+)
+def test_is_equal(grid, buttons, solution, expected):
+    assert (
+        bool(is_equal(np.array(grid), np.array(buttons), np.array(solution)))
+        is expected
+    )
+
+
+BUTTONS_2 = parse_line(EXAMPLE.splitlines()[1])[1]
+BUTTONS_3 = parse_line(EXAMPLE.splitlines()[2])[1]
+UNIT = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+
+# is_equal with many candidate rows: True when one or more rows match.
+@pytest.mark.parametrize(
+    "grid, buttons, solution, expected",
+    [
+        pytest.param(
+            [[1, 0], [0, 2], [3, 3]], [[1, 0], [0, 1]], [1, 0], True, id="first-row"
+        ),
+        pytest.param(
+            [[0, 2], [3, 3], [1, 0]], [[1, 0], [0, 1]], [1, 0], True, id="last-row"
+        ),
+        pytest.param(
+            [[2, 2], [2, 2], [2, 2]], [[1, 0], [0, 1]], [2, 2], True, id="all-rows"
+        ),
+        pytest.param(
+            [[1, 2], [0, 0], [1, 2]],
+            [[1, 0], [0, 1]],
+            [1, 2],
+            True,
+            id="duplicate-match-rows",
+        ),
+        pytest.param(
+            [[1, 0], [0, 1], [1, 1]],
+            [[1, 0], [0, 1]],
+            [2, 2],
+            False,
+            id="close-but-none",
+        ),
+        pytest.param(np.eye(3, dtype=int), UNIT, [0, 1, 0], True, id="eye-one-press"),
+        pytest.param(np.eye(3, dtype=int), UNIT, [1, 1, 0], False, id="eye-needs-two"),
+        pytest.param(
+            np.eye(3, dtype=int), UNIT, [0, 0, 0], False, id="eye-zero-not-in-grid"
+        ),
+        pytest.param(
+            [[1, 0, 1], [0, 1, 1], [2, 0, 0]],
+            [[1, 1, 0], [0, 1, 1], [1, 0, 1]],  # overlapping buttons
+            [2, 1, 1],
+            True,
+            id="overlapping-first-of-two",
+        ),
+        pytest.param(
+            [[2, 5, 0, 5, 1], [2, 5, 0, 5, 0], [0, 0, 0, 0, 0]],
+            BUTTONS_2,
+            [7, 5, 12, 7, 2],
+            True,
+            id="example-line-2",  # puzzle text: 12 presses
+        ),
+        pytest.param(
+            [[5, 0, 5, 1], [5, 0, 5, 0], [5, 1, 5, 1]],
+            BUTTONS_3,
+            [10, 11, 11, 5, 10, 5],
+            True,
+            id="example-line-3",  # puzzle text: 11 presses
+        ),
+        pytest.param(
+            [[5, 0, 5, 0], [5, 1, 5, 1], [4, 0, 5, 1]],
+            BUTTONS_3,
+            [10, 11, 11, 5, 10, 5],
+            False,
+            id="example-line-3-none",
+        ),
+    ],
+)
+def test_is_equal_many_rows(grid, buttons, solution, expected):
+    assert (
+        bool(is_equal(np.array(grid), np.array(buttons), np.array(solution)))
+        is expected
+    )
 
 
 LINES = EXAMPLE.splitlines()
